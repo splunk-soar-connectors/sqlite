@@ -45,7 +45,9 @@ class SqliteConnector(BaseConnector):
     def _get_format_vars(self, param):
         format_vars = param.get("format_vars")
         if format_vars:
-            format_vars = next(csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\"))
+            format_vars = next(
+                csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")
+            )
         else:
             format_vars = tuple()
         return format_vars
@@ -67,7 +69,11 @@ class SqliteConnector(BaseConnector):
                 column_names.append(column_name)
             results = [dict(zip(column_names, value)) for value in self._cursor.fetchall()]
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Unable to retrieve results from query", e))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Unable to retrieve results from query", e
+                )
+            )
 
         return RetVal(phantom.APP_SUCCESS, results)
 
@@ -129,7 +135,10 @@ class SqliteConnector(BaseConnector):
         table_name = param["table_name"]
 
         if not re.match(r"^[a-z0-9_$]+$", table_name, re.IGNORECASE):
-            return action_result.set_status(phantom.APP_ERROR, "table_name can only contains alphanumeric characters + '_' and '$'")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "table_name can only contains alphanumeric characters + '_' and '$'",
+            )
 
         query = "SELECT * FROM sqlite_master WHERE type='table' AND name=?;"
         try:
@@ -145,7 +154,8 @@ class SqliteConnector(BaseConnector):
 
         try:
             # With the table existence check above, we are safe from sql injection.
-            self._cursor.execute(query)  # nosemgrep: python.lang.security.audit.formatted-sql-query.formatted-sql-query
+            # nosemgrep: python.lang.security.audit.formatted-sql-query.formatted-sql-query  # noqa: ERA001
+            self._cursor.execute(query)
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, "Error listing columns", e)
 
@@ -224,10 +234,14 @@ class SqliteConnector(BaseConnector):
         if vault_id:
             # Scope vault lookup to the container running this action.
             try:
-                _success, _message, file_info = phrules.vault_info(vault_id=vault_id, container_id=self.get_container_id())
+                _success, _message, file_info = phrules.vault_info(
+                    vault_id=vault_id, container_id=self.get_container_id()
+                )
                 file_info = next(iter(file_info))
             except IndexError:
-                return self._initialize_error("Vault file could not be found with supplied Vault ID")
+                return self._initialize_error(
+                    "Vault file could not be found with supplied Vault ID"
+                )
             except Exception:
                 return self._initialize_error("Vault ID not valid")
 
@@ -294,7 +308,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -326,7 +342,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platfrom. Error: " + str(e))
