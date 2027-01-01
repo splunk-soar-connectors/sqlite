@@ -1,4 +1,4 @@
-# File: sqlite_connector.py
+# This source file is sqlite_connector.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #

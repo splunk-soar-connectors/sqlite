@@ -1,4 +1,4 @@
-# File: sqlite_view.py
+# This source file is sqlite_view.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
